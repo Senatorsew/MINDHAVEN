@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINDHAVEN - Your Safe Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #6C5CE7; --primary-light: #A29BFE; --primary-dark: #5B4BC4;
+  --secondary: #00CEC9; --accent: #FD79A8; --accent-warm: #FDCB6E;
+  --bg: #F0F4F8; --surface: #FFFFFF; --text: #2D3436;
+  --text-light: #636E72; --text-muted: #B2BEC3; --border: #DFE6E9;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08); --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+  --radius: 16px; --radius-sm: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+.bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+.bg-animation .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; animation: float 20s infinite ease-in-out; }
+.orb-1 { width: 400px; height: 400px; background: var(--primary-light); top: -100px; left: -100px; }
+.orb-2 { width: 300px; height: 300px; background: var(--secondary); bottom: -50px; right: -50px; animation-delay: -5s; }
+.orb-3 { width: 250px; height: 250px; background: var(--accent); top: 50%; left: 50%; animation-delay: -10s; }
+.orb-4 { width: 200px; height: 200px; background: var(--accent-warm); top: 20%; right: 10%; animation-delay: -15s; }
+@keyframes float { 0%,100%{transform:translate(0,0)scale(1)} 25%{transform:translate(30px,-30px)scale(1.1)} 50%{transform:translate(-20px,20px)scale(0.9)} 75%{transform:translate(20px,10px)scale(1.05)} }
+
+.screen { display: none; animation: fadeIn 0.5s ease; min-height: 100vh; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+@keyframes wave { 0%,100%{height:20%} 50%{height:100%} }
+
+.auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.auth-container { background: var(--surface); border-radius: var(--radius); padding: 48px 40px; width: 100%; max-width: 420px; box-shadow: var(--shadow-lg); text-align: center; position: relative; overflow: hidden; }
+.auth-container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent), var(--accent-warm)); }
+.logo { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; letter-spacing: -1px; }
+.tagline { color: var(--text-light); font-size: 15px; margin-bottom: 32px; font-weight: 400; }
+.input-group { margin-bottom: 16px; text-align: left; }
+.input-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-light); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.input-field { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; transition: var(--transition); background: var(--bg); color: var(--text); }
+.input-field:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px rgba(108,92,231,0.1); }
+.btn { width: 100%; padding: 14px 24px; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 15px rgba(108,92,231,0.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,92,231,0.4); }
+.btn-secondary { background: transparent; color: var(--primary); border: 2px solid var(--border); }
+.btn-secondary:hover { border-color: var(--primary); background: rgba(108,92,231,0.05); }
+.auth-toggle { margin-top: 20px; font-size: 14px; color: var(--text-light); }
+.auth-toggle a { color: var(--primary); text-decoration: none; font-weight: 600; cursor: pointer; }
+.auth-toggle a:hover { text-decoration: underline; }
+.error-msg { color: #E74C3C; font-size: 13px; margin-top: 8px; display: none; }
+.error-msg.show { display: block; }
+
+.nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 24px 24px; display: flex; justify-content: space-around; align-items: center; z-index: 100; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 12px; border-radius: var(--radius-sm); transition: var(--transition); color: var(--text-muted); border: none; background: none; font-family: inherit; font-size: 11px; }
+.nav-item:hover { color: var(--primary); background: rgba(108,92,231,0.05); }
+.nav-item.active { color: var(--primary); }
+.nav-item svg { width: 24px; height: 24px; }
+
+.main-content { padding: 24px 20px 100px; max-width: 800px; margin: 0 auto; }
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.page-header p { color: var(--text-light); font-size: 15px; }
+.greeting { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+.date-display { color: var(--text-light); font-size: 15px; margin-bottom: 24px; }
+
+.card { background: var(--surface); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); transition: var(--transition); border: 1px solid rgba(0,0,0,0.04); }
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.card-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.card-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+.mood-btn { aspect-ratio: 1; border: 2px solid var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: var(--transition); background: var(--surface); font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-light); }
+.mood-btn:hover { transform: scale(1.05); border-color: var(--primary-light); }
+.mood-btn.selected { border-color: var(--primary); background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,206,201,0.1)); color: var(--primary); box-shadow: 0 4px 15px rgba(108,92,231,0.2); }
+.mood-emoji { font-size: 32px; line-height: 1; }
+.mood-label { font-size: 11px; font-weight: 600; }
+
+.streak-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #FFF5E6, #FFE4CC); color: #E67E22; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+.quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+.action-btn { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: left; cursor: pointer; transition: var(--transition); font-family: inherit; position: relative; overflow: hidden; }
+.action-btn::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary); opacity: 0; transition: var(--transition); }
+.action-btn:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+.action-btn:hover::before { opacity: 1; }
+.action-btn .action-icon { font-size: 28px; margin-bottom: 8px; }
+.action-btn .action-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.action-btn .action-desc { font-size: 13px; color: var(--text-light); }
+
+.journal-input { width: 100%; min-height: 150px; padding: 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 18px; font-family: 'Caveat', cursive; resize: vertical; transition: var(--transition); background: var(--bg); color: var(--text); line-height: 1.6; }
+.journal-input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+.journal-input::placeholder { color: var(--text-muted); font-family: 'Outfit', sans-serif; }
+.media-actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.media-btn { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; transition: var(--transition); font-family: inherit; font-size: 14px; font-weight: 500; color: var(--text-light); }
+.media-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(108,92,231,0.05); }
+.media-btn.recording { border-color: var(--accent); color: var(--accent); background: rgba(253,121,168,0.1); animation: pulse 1.5s infinite; }
+.preview-image { max-width: 100%; max-height: 200px; border-radius: var(--radius-sm); margin-top: 12px; object-fit: cover; }
+.audio-preview { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: var(--bg); border-radius: var(--radius-sm); }
+.audio-wave { flex: 1; height: 30px; display: flex; align-items: center; gap: 3px; }
+.wave-bar { width: 4px; background: var(--primary); border-radius: 2px; animation: wave 1s ease-in-out infinite; }
+
+.entries-list { display: flex; flex-direction: column; gap: 12px; }
+.entry-item { background: var(--bg); border-radius: var(--radius-sm); padding: 16px; transition: var(--transition); border-left: 4px solid var(--primary); }
+.entry-item:hover { background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.entry-date { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.entry-mood { font-size: 20px; }
+.entry-text { font-size: 18px; color: var(--text); line-height: 1.5; font-family: 'Caveat', cursive; }
+.entry-media { display: flex; gap: 8px; margin-top: 8px; }
+.entry-media-tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--surface); color: var(--text-light); display: flex; align-items: center; gap: 4px; }
+
+.life-board { min-height: 500px; background: linear-gradient(135deg, #FAFAFA 0%, #F0F0F0 100%); border-radius: var(--radius); border: 2px dashed var(--border); position: relative; overflow: hidden; }
+.board-grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px); background-size: 40px 40px; }
+.board-item { position: absolute; background: var(--surface); border-radius: var(--radius-sm); padding: 16px; box-shadow: var(--shadow); cursor: move; min-width: 150px; max-width: 250px; transition: transform 0.2s, box-shadow 0.2s; user-select: none; }
+.board-item:hover { transform: scale(1.02); box-shadow: var(--shadow-lg); z-index: 10; }
+.board-item.dragging { opacity: 0.8; z-index: 100; cursor: grabbing; }
+.board-item .item-type { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+.board-item .item-content { font-size: 14px; line-height: 1.4; color: var(--text); }
+.board-item .item-image { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.board-controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.board-control-btn { padding: 8px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light); transition: var(--transition); }
+.board-control-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--primary), var(--secondary)); }
+.timeline-item { position: relative; margin-bottom: 24px; animation: slideUp 0.5s ease backwards; }
+.timeline-item::before { content: ''; position: absolute; left: -28px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg); box-shadow: 0 0 0 3px var(--primary-light); }
+.timeline-date { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+.timeline-content { background: var(--surface); padding: 16px; border-radius: var(--radius-sm); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card { background: var(--surface); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: var(--transition); }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-value { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-label { font-size: 13px; color: var(--text-light); margin-top: 4px; font-weight: 500; }
+
+.mood-chart { height: 200px; display: flex; align-items: flex-end; gap: 8px; padding: 20px 0; }
+.chart-bar { flex: 1; background: linear-gradient(to top, var(--primary), var(--primary-light)); border-radius: 8px 8px 0 0; min-height: 20px; transition: height 0.5s ease; position: relative; }
+.chart-bar::after { content: attr(data-day); position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-muted); }
+
+.breathing-container { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+.breathing-circle { width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-light), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; cursor: pointer; transition: transform 0.1s; box-shadow: 0 10px 40px rgba(108,92,231,0.3); }
+.breathing-circle.breathing { animation: breathe 4s infinite ease-in-out; }
+.breathing-text { margin-top: 24px; font-size: 16px; color: var(--text-light); text-align: center; }
+
+.toast { position: fixed; top: 20px; right: 20px; background: var(--surface); color: var(--text); padding: 16px 24px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; transform: translateX(400px); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; border-left: 4px solid var(--secondary); max-width: 350px; }
+.toast.show { transform: translateX(0); }
+.toast-icon { font-size: 24px; }
+
+.quote-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 24px; border-radius: var(--radius); margin-bottom: 16px; position: relative; overflow: hidden; }
+.quote-card::before { content: '"'; position: absolute; top: -10px; left: 10px; font-size: 80px; opacity: 0.2; font-family: Georgia, serif; }
+.quote-text { font-size: 16px; line-height: 1.6; font-style: italic; position: relative; z-index: 1; }
+.quote-author { font-size: 13px; margin-top: 12px; opacity: 0.8; font-weight: 500; }
+
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; font-weight: 700; }
+.profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.settings-list { display: flex; flex-direction: column; gap: 8px; }
+.settings-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--bg); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); }
+.settings-item:hover { background: var(--border); }
+.settings-item-left { display: flex; align-items: center; gap: 12px; }
+.settings-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.toggle { width: 50px; height: 28px; background: var(--border); border-radius: 14px; position: relative; cursor: pointer; transition: var(--transition); }
+.toggle.active { background: var(--primary); }
+.toggle::after { content: ''; position: absolute; width: 24px; height: 24px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: var(--transition); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.toggle.active::after { left: 24px; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state-text { font-size: 16px; font-weight: 500; }
+
+input[type="file"] { display: none; }
+
+/* Advice & Inspiration Styles */
+.coping-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.coping-card { background: var(--bg); border-radius: var(--radius-sm); padding: 20px; cursor: pointer; transition: var(--transition); border: 2px solid transparent; text-align: center; }
+.coping-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+.coping-icon { font-size: 32px; margin-bottom: 8px; }
+.coping-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.coping-desc { font-size: 12px; color: var(--text-light); }
+.resource-list { display: flex; flex-direction: column; gap: 12px; }
+.resource-item { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); }
+.resource-item:hover { background: var(--surface); box-shadow: var(--shadow-sm); transform: translateX(4px); }
+.resource-icon { font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--surface); border-radius: 12px; }
+.resource-info { flex: 1; }
+.resource-title { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+.resource-desc { font-size: 13px; color: var(--text-light); }
+.resource-arrow { color: var(--text-muted); font-size: 20px; transition: var(--transition); }
+.resource-item:hover .resource-arrow { color: var(--primary); transform: translateX(4px); }
+.affirmation-text { font-size: 20px; font-style: italic; color: var(--primary); text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(108,92,231,0.05), rgba(0,206,201,0.05)); border-radius: var(--radius-sm); font-family: 'Caveat', cursive; line-height: 1.5; }
+.wins-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.win-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border-radius: var(--radius-sm); transition: var(--transition); }
+.win-item:hover { background: var(--surface); }
+.win-checkbox { width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary); }
+.win-label { font-size: 14px; cursor: pointer; flex: 1; transition: var(--transition); }
+.win-checkbox:checked + .win-label { text-decoration: line-through; color: var(--text-muted); }
+.win-progress { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.win-progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 4px; transition: width 0.5s ease; }
+.advice-box { background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(0,206,201,0.08)); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+.advice-box h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+.advice-box p { font-size: 14px; line-height: 1.6; color: var(--text); }
+.advice-box ul { margin: 8px 0; padding-left: 20px; }
+.advice-box li { margin-bottom: 6px; font-size: 14px; line-height: 1.5; }
+.state-indicator { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.state-good { background: #E8F5E9; color: #27AE60; }
+.state-okay { background: #FFF8E1; color: #F57C00; }
+.state-low { background: #FFEBEE; color: #E74C3C; }
+.emergency-banner { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); border: 2px solid #E74C3C; border-radius: var(--radius-sm); padding: 20px; margin-bottom: 16px; text-align: center; }
+.emergency-banner h3 { color: #C0392B; font-size: 18px; margin-bottom: 8px; }
+.emergency-banner p { color: var(--text); font-size: 14px; margin-bottom: 12px; }
+.emergency-number { font-size: 24px; font-weight: 800; color: #C0392B; display: block; margin: 8px 0; }
+
+@media (max-width: 600px) {
+  .mood-grid { gap: 8px; }
+  .mood-btn { font-size: 10px; }
+  .mood-emoji { font-size: 24px; }
+  .quick-actions { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .auth-container { padding: 32px 24px; }
+  .logo { font-size: 32px; }
+  .coping-grid { grid-template-columns: 1fr; }
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="bg-animation">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <span id="toast-message">Notification</span>
+</div>
+
+<div id="app">
+  <!-- Auth Screen -->
+  <div class="screen active" id="auth-screen">
+    <div class="auth-screen">
+      <div class="auth-container">
+        <div class="logo">MINDHAVEN</div>
+        <p class="tagline">A safe digital space to relax, reflect, and reconnect</p>
+        <div id="auth-form">
+          <div class="input-group" id="name-field-group">
+            <label>Full Name</label>
+            <input type="text" class="input-field" id="auth-name" placeholder="Your full name">
+          </div>
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" class="input-field" id="auth-email" placeholder="your@email.com" value="demo@mindhaven.app">
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" class="input-field" id="auth-password" placeholder="Min 6 characters" value="password123">
+          </div>
+          <div class="error-msg" id="auth-error"></div>
+          <button class="btn btn-primary" id="auth-submit-btn" onclick="handleAuth()">
+            <span id="auth-btn-text">Create Account</span>
+          </button>
+        </div>
+        <div class="auth-toggle">
+          <span id="auth-toggle-text">Already have an account?</span>
+          <a onclick="toggleAuthMode()" id="auth-toggle-link">Log in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home Screen -->
+  <div class="screen" id="home-screen">
+    <div class="main-content">
+      <div class="page-header">
+        <div class="greeting" id="greeting">Hey there! 👋</div>
+        <div class="date-display" id="current-date"></div>
+      </div>
+      <div class="streak-badge">🔥 7 day streak</div>
+      <div class="quote-card">
+        <div class="quote-text" id="daily-quote">"Be gentle with yourself. You're doing the best you can."</div>
+        <div class="quote-author">— Daily Reminder</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Moods Logged</div></div>
+        <div class="stat-card"><div class="stat-value">8</div><div class="stat-label">Journal Entries</div></div>
+        <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Board Items</div></div>
+        <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Days Mindful</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">📊</div>Your Mood This Week</div>
+        <div class="mood-chart" id="mood-chart">
+          <div class="chart-bar" style="height:40%" data-day="Mon"></div>
+          <div class="chart-bar" style="height:60%" data-day="Tue"></div>
+          <div class="chart-bar" style="height:30%" data-day="Wed"></div>
+          <div class="chart-bar" style="height:80%" data-day="Thu"></div>
+          <div class="chart-bar" style="height:50%" data-day="Fri"></div>
+          <div class="chart-bar" style="height:90%" data-day="Sat"></div>
+          <div class="chart-bar" style="height:70%" data-day="Sun"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">🫁</div>Breathing Exercise</div>
+        <div class="breathing-container">
+          <div class="breathing-circle" id="breathing-circle" onclick="toggleBreathing()">
+            <span id="breathing-label">Tap to Start</span>
+          </div>
+          <p class="breathing-text" id="breathing-text">Take a moment to breathe and center yourself</p>
+        </div>
+      </div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;margin-top:8px;">Quick Actions</h3>
+      <div class="quick-actions">
+        <button class="action-btn" onclick="navigateTo('mood')"><div class="action-icon">😊</div><div class="action-title">Track Mood</div><div class="action-desc">How are you feeling right now?</div></button>
+        <button class="action-btn" onclick="navigateTo('journal')"><div class="action-icon">📝</div><div class="action-title">Write Journal</div><div class="action-desc">Express your thoughts freely</div></button>
+        <button class="action-btn" onclick="navigateTo('board')"><div class="action-icon">🎯</div><div class="action-title">Life Board</div><div class="action-desc">Visualize your journey</div></button>
+        <button class="action-btn" onclick="navigateTo('advice')"><div class="action-icon">💡</div><div class="action-title">Get Advice</div><div class="action-desc">Personalized support</div></button>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);">🌟</div>Recent Activity</div>
+        <div class="entries-list" id="recent-activity">
+          <div class="entry-item">
+            <div class="entry-header"><span class="entry-date">Today, 2:30 PM</span><span class="entry-mood">😊</span></div>
+            <div class="entry-text">Feeling pretty good after finishing my project!</div>
+          </div>
+          <div class="entry-item">
+            <div class="entry-header"><span class="entry-date">Yesterday, 8:15 PM</span><span class="entry-mood">😐</span></div>
+            <div class="entry-text">Mixed feelings about the upcoming week...</div>
+            <div class="entry-media"><span class="entry-media-tag">🖼️ Image</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mood Screen -->
+  <div class="screen" id="mood-screen">
+    <div class="main-content">
+      <div class="page-header">
+        <h1>How are you feeling?</h1>
+        <p>Select the mood that best describes you right now</p>
+      </div>
+      <div class="mood-grid">
+        <button class="mood-btn" data-mood="Awful" onclick="selectMood(this)"><span class="mood-emoji">😫</span><span class="mood-label">Awful</span></button>
+        <button class="mood-btn" data-mood="Bad" onclick="selectMood(this)"><span class="mood-emoji">😔</span><span class="mood-label">Bad</span></button>
+        <button class="mood-btn" data-mood="Okay" onclick="selectMood(this)"><span class="mood-emoji">😐</span><span class="mood-label">Okay</span></button>
+        <button class="mood-btn" data-mood="Good" onclick="selectMood(this)"><span class="mood-emoji">🙂</span><span class="mood-label">Good</span></button>
+        <button class="mood-btn" data-mood="Great" onclick="selectMood(this)"><span class="mood-emoji">😄</span><span class="mood-label">Great</span></button>
+      </div>
+      <div class="card">
+        <div class="card-title">Add a Note (Optional)</div>
+        <textarea class="journal-input" id="mood-note" placeholder="What's on your mind?" style="min-height:100px;font-family:inherit;font-size:15px;"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveMood()" id="save-mood-btn" disabled style="margin-bottom:20px;">Save Mood</button>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">📈</div>Your Mood History</div>
+        <div class="entries-list" id="mood-history">
+          <div class="entry-item" style="border-left-color:var(--secondary);">
+            <div class="entry-header"><span class="entry-date">Today, 2:30 PM</span><span class="entry-mood">😊 Good</span></div>
+            <div class="entry-text">Feeling pretty good after finishing my project!</div>
+          </div>
+          <div class="entry-item" style="border-left-color:var(--accent-warm);">
+            <div class="entry-header"><span class="entry-date">Yesterday, 8:15 PM</span><span class="entry-mood">😐 Okay</span></div>
+            <div class="entry-text">Mixed feelings about the upcoming week...</div>
+          </div>
+          <div class="entry-item" style="border-left-color:var(--accent);">
+            <div class="entry-header"><span class="entry-date">2 days ago, 10:00 AM</span><span class="entry-mood">😔 Bad</span></div>
+            <div class="entry-text">Didn't sleep well, feeling drained</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Journal Screen -->
+  <div class="screen" id="journal-screen">
+    <div class="main-content">
+      <div class="page-header"><h1>Journal</h1><p>Write your thoughts, add photos, or record voice notes</p></div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">✍️</div>New Entry</div>
+        <textarea class="journal-input" id="journal-text" placeholder="Write your thoughts..."></textarea>
+        <div id="journal-image-preview"></div>
+        <div id="journal-audio-preview"></div>
+        <div class="media-actions">
+          <button class="media-btn" onclick="document.getElementById('journal-image-input').click()"><span>🖼️</span> Add Photo</button>
+          <input type="file" id="journal-image-input" accept="image/*" onchange="handleImageSelect(event)">
+          <button class="media-btn" id="record-btn" onclick="toggleRecording()"><span>🎙️</span> <span id="record-text">Record Voice</span></button>
+          <button class="media-btn" onclick="saveJournal()" id="save-journal-btn"><span>💾</span> Save Entry</button>
+        </div>
+      </div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;margin-top:8px;">Your Entries</h3>
+      <div class="entries-list" id="journal-entries">
+        <div class="entry-item">
+          <div class="entry-header"><span class="entry-date">Today, 2:30 PM</span></div>
+          <div class="entry-text">Feeling pretty good after finishing my project! The weather was nice today and I went for a walk in the park.</div>
+          <div class="entry-media"><span class="entry-media-tag">🖼️ Photo</span><span class="entry-media-tag">🎙️ Voice Note</span></div>
+        </div>
+        <div class="entry-item">
+          <div class="entry-header"><span class="entry-date">Yesterday, 8:15 PM</span></div>
+          <div class="entry-text">Mixed feelings about the upcoming week. There's a lot to do but I'm trying to stay positive and organized.</div>
+        </div>
+        <div class="entry-item">
+          <div class="entry-header"><span class="entry-date">Apr 25, 9:00 AM</span></div>
+          <div class="entry-text">Had a great conversation with a friend today. Sometimes just talking things out helps so much.</div>
+          <div class="entry-media"><span class="entry-media-tag">🖼️ Photo</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Life Board Screen -->
+  <div class="screen" id="board-screen">
+    <div class="main-content">
+      <div class="page-header"><h1>Life Board</h1><p>Map out your emotions, goals, memories, and aspirations</p></div>
+      <div class="board-controls">
+        <button class="board-control-btn" onclick="addBoardItem('text')">📝 Add Note</button>
+        <button class="board-control-btn" onclick="document.getElementById('board-image-input').click()">🖼️ Add Image</button>
+        <input type="file" id="board-image-input" accept="image/*" onchange="handleBoardImage(event)">
+        <button class="board-control-btn" onclick="addBoardItem('goal')">🎯 Add Goal</button>
+        <button class="board-control-btn" onclick="addBoardItem('memory')">💭 Add Memory</button>
+        <button class="board-control-btn" onclick="clearBoard()">🗑️ Clear</button>
+      </div>
+      <div class="life-board" id="life-board">
+        <div class="board-grid"></div>
+        <div class="board-item" style="left:10%;top:10%;" draggable="true">
+          <div class="item-type">Goal</div>
+          <div class="item-content">Get better at guitar 🎸 Practice 30 mins daily</div>
+        </div>
+        <div class="board-item" style="left:45%;top:15%;" draggable="true">
+          <div class="item-type">Memory</div>
+          <div class="item-content">That sunset at the beach last summer... 🌅</div>
+        </div>
+        <div class="board-item" style="left:20%;top:50%;" draggable="true">
+          <div class="item-type">Note</div>
+          <div class="item-content">Remember: It's okay to not be okay sometimes</div>
+        </div>
+        <div class="board-item" style="left:60%;top:45%;background:linear-gradient(135deg,#FFF8E1,#FFECB3);" draggable="true">
+          <div class="item-type" style="color:#F57C00;">Inspiration</div>
+          <div class="item-content">"The only way out is through" — Robert Frost</div>
+        </div>
+      </div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;margin-top:24px;">Timeline View</h3>
+      <div class="timeline" id="board-timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">April 2026</div>
+          <div class="timeline-content"><strong>🎯 New Goal Set</strong><p style="color:var(--text-light);font-size:14px;margin-top:4px;">Started daily guitar practice routine</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">March 2026</div>
+          <div class="timeline-content"><strong>💭 Memory Added</strong><p style="color:var(--text-light);font-size:14px;margin-top:4px;">Beach trip with friends - unforgettable sunset</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">February 2026</div>
+          <div class="timeline-content"><strong>📝 Reflection</strong><p style="color:var(--text-light);font-size:14px;margin-top:4px;">Learned to accept my feelings rather than suppress them</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advice & Inspiration Screen -->
+  <div class="screen" id="advice-screen">
+    <div class="main-content">
+      <div class="page-header"><h1>Advice & Inspiration</h1><p>Personalized guidance based on your journey</p></div>
+
+      <div class="card" id="current-state-card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">🧠</div>Your Current State</div>
+        <div id="current-state-content">
+          <div class="empty-state">
+            <div class="empty-state-icon">🌱</div>
+            <div class="empty-state-text">Log a mood or journal entry to get personalized advice</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="personalized-advice-card" style="display:none;">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);">💡</div>Personalized Advice</div>
+        <div id="advice-content"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #F3E5F5, #E1BEE7);">🌈</div>Coping Strategies</div>
+        <div class="coping-grid" id="coping-strategies">
+          <div class="coping-card" onclick="showCopingDetail('breathing')"><div class="coping-icon">🫁</div><div class="coping-title">Deep Breathing</div><div class="coping-desc">4-7-8 technique to calm anxiety</div></div>
+          <div class="coping-card" onclick="showCopingDetail('grounding')"><div class="coping-icon">🌍</div><div class="coping-title">5-4-3-2-1 Grounding</div><div class="coping-desc">Anchor yourself in the present</div></div>
+          <div class="coping-card" onclick="showCopingDetail('movement')"><div class="coping-icon">🚶</div><div class="coping-title">Gentle Movement</div><div class="coping-desc">Walk, stretch, or dance</div></div>
+          <div class="coping-card" onclick="showCopingDetail('connection')"><div class="coping-icon">🤝</div><div class="coping-title">Reach Out</div><div class="coping-desc">Talk to someone you trust</div></div>
+          <div class="coping-card" onclick="showCopingDetail('creative')"><div class="coping-icon">🎨</div><div class="coping-title">Creative Expression</div><div class="coping-desc">Draw, write, or make music</div></div>
+          <div class="coping-card" onclick="showCopingDetail('nature')"><div class="coping-icon">🌿</div><div class="coping-title">Nature Time</div><div class="coping-desc">Spend 10 minutes outside</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">📚</div>Resources for Difficult Days</div>
+        <div class="resource-list">
+          <div class="resource-item" onclick="showResourceDetail('crisis')"><div class="resource-icon">🆘</div><div class="resource-info"><div class="resource-title">Crisis Support</div><div class="resource-desc">Immediate help when you need it most</div></div><div class="resource-arrow">→</div></div>
+          <div class="resource-item" onclick="showResourceDetail('selfcare')"><div class="resource-icon">🛁</div><div class="resource-info"><div class="resource-title">Self-Care Toolkit</div><div class="resource-desc">Daily practices for mental wellness</div></div><div class="resource-arrow">→</div></div>
+          <div class="resource-item" onclick="showResourceDetail('sleep')"><div class="resource-icon">😴</div><div class="resource-info"><div class="resource-title">Sleep Better</div><div class="resource-desc">Tips for restful sleep</div></div><div class="resource-arrow">→</div></div>
+          <div class="resource-item" onclick="showResourceDetail('nutrition')"><div class="resource-icon">🥗</div><div class="resource-info"><div class="resource-title">Mood & Nutrition</div><div class="resource-desc">Foods that support mental health</div></div><div class="resource-arrow">→</div></div>
+        </div>
+      </div>
+
+      <div class="card" id="affirmation-card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #FFF8E1, #FFECB3);">✨</div>Daily Affirmation</div>
+        <div class="affirmation-text" id="daily-affirmation">"I am doing the best I can, and that is enough."</div>
+        <button class="btn btn-secondary" style="margin-top:16px;" onclick="newAffirmation()">🔄 New Affirmation</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">🎯</div>Small Wins Tracker</div>
+        <p style="color:var(--text-light);margin-bottom:16px;font-size:14px;">Celebrate tiny victories. They matter.</p>
+        <div class="wins-list" id="wins-list">
+          <div class="win-item"><input type="checkbox" id="win1" class="win-checkbox" onchange="toggleWin(this)"><label for="win1" class="win-label">Got out of bed today</label></div>
+          <div class="win-item"><input type="checkbox" id="win2" class="win-checkbox" onchange="toggleWin(this)"><label for="win2" class="win-label">Drank a glass of water</label></div>
+          <div class="win-item"><input type="checkbox" id="win3" class="win-checkbox" onchange="toggleWin(this)"><label for="win3" class="win-label">Took a deep breath</label></div>
+          <div class="win-item"><input type="checkbox" id="win4" class="win-checkbox" onchange="toggleWin(this)"><label for="win4" class="win-label">Stepped outside for fresh air</label></div>
+          <div class="win-item"><input type="checkbox" id="win5" class="win-checkbox" onchange="toggleWin(this)"><label for="win5" class="win-label">Sent a message to someone</label></div>
+        </div>
+        <div class="win-progress"><div class="win-progress-bar" id="win-progress-bar" style="width:0%"></div></div>
+        <p style="text-align:center;color:var(--text-light);font-size:13px;margin-top:8px;" id="win-progress-text">0/5 wins today</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Screen -->
+  <div class="screen" id="profile-screen">
+    <div class="main-content">
+      <div class="page-header"><h1>Your Profile</h1><p>Manage your account and preferences</p></div>
+      <div class="card">
+        <div class="profile-header">
+          <div class="avatar" id="user-avatar">JD</div>
+          <div>
+            <div style="font-size:20px;font-weight:700;" id="user-name">Jordan Doe</div>
+            <div style="color:var(--text-light);font-size:14px;" id="user-email">demo@mindhaven.app</div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Moods Logged</div></div>
+        <div class="stat-card"><div class="stat-value">8</div><div class="stat-label">Journal Entries</div></div>
+        <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Board Items</div></div>
+        <div class="stat-card"><div class="stat-value">7</div><div class="stat-label">Day Streak</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">⚙️</div>Settings</div>
+        <div class="settings-list">
+          <div class="settings-item"><div class="settings-item-left"><div class="settings-icon">🔔</div><span style="font-weight:600;">Daily Reminders</span></div><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+          <div class="settings-item"><div class="settings-item-left"><div class="settings-icon">🌙</div><span style="font-weight:600;">Dark Mode</span></div><div class="toggle" onclick="this.classList.toggle('active')"></div></div>
+          <div class="settings-item"><div class="settings-item-left"><div class="settings-icon">🔒</div><span style="font-weight:600;">Private Journal</span></div><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+          <div class="settings-item"><div class="settings-item-left"><div class="settings-icon">📊</div><span style="font-weight:600;">Weekly Reports</span></div><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background: linear-gradient(135deg, #FFEBEE, #FFCDD2);">📈</div>Insights</div>
+        <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-weight:600;">Most Common Mood</span><span style="color:var(--primary);font-weight:700;">Good 😊</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:65%;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:4px;"></div></div></div>
+        <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-weight:600;">Journal Consistency</span><span style="color:var(--secondary);font-weight:700;">80%</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:80%;height:100%;background:linear-gradient(90deg,var(--secondary),var(--accent));border-radius:4px;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-weight:600;">Mindfulness Score</span><span style="color:var(--accent);font-weight:700;">72%</span></div><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:72%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-warm));border-radius:4px;"></div></div></div>
+      </div>
+      <button class="btn btn-secondary" onclick="logout()" style="margin-bottom:20px;">🚪 Log Out</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav-bar" id="nav-bar" style="display:none;">
+  <button class="nav-item active" onclick="navigateTo('home')" data-page="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    Home
+  </button>
+  <button class="nav-item" onclick="navigateTo('mood')" data-page="mood">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+    Mood
+  </button>
+  <button class="nav-item" onclick="navigateTo('journal')" data-page="journal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+    Journal
+  </button>
+  <button class="nav-item" onclick="navigateTo('board')" data-page="board">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+    Board
+  </button>
+  <button class="nav-item" onclick="navigateTo('advice')" data-page="advice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+    Advice
+  </button>
+  <button class="nav-item" onclick="navigateTo('profile')" data-page="profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    Profile
+  </button>
+</nav>
+<script>
+// ==================== STATE ====================
+let currentUser = null;
+let authMode = 'signup';
+let selectedMood = null;
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let journalImage = null;
+let journalAudio = null;
+let breathingActive = false;
+let breathingInterval = null;
+
+const moodEmojis = { 'Awful': '😫', 'Bad': '😔', 'Okay': '😐', 'Good': '🙂', 'Great': '😄' };
+const moodColors = { 'Awful': '#E74C3C', 'Bad': '#E67E22', 'Okay': '#F1C40F', 'Good': '#27AE60', 'Great': '#2980B9' };
+
+const quotes = [
+  { text: "Be gentle with yourself. You're doing the best you can.", author: "Daily Reminder" },
+  { text: "You don't have to be perfect to be amazing.", author: "Unknown" },
+  { text: "It's okay to take a break. Rest is productive too.", author: "Self-Care Tip" },
+  { text: "Your feelings are valid, even if they don't make sense to others.", author: "Mental Health Note" },
+  { text: "Progress, not perfection. Every small step counts.", author: "MindHaven" },
+  { text: "You are stronger than you think, and braver than you believe.", author: "A.A. Milne" }
+];
+
+// ==================== AUTH ====================
+function toggleAuthMode() {
+  authMode = authMode === 'signup' ? 'login' : 'signup';
+  const nameGroup = document.getElementById('name-field-group');
+  if (authMode === 'signup') {
+    nameGroup.style.display = 'block';
+    document.getElementById('auth-btn-text').textContent = 'Create Account';
+    document.getElementById('auth-toggle-text').textContent = 'Already have an account?';
+    document.getElementById('auth-toggle-link').textContent = 'Log in';
+  } else {
+    nameGroup.style.display = 'none';
+    document.getElementById('auth-btn-text').textContent = 'Log In';
+    document.getElementById('auth-toggle-text').textContent = "Don't have an account?";
+    document.getElementById('auth-toggle-link').textContent = 'Sign up';
+  }
+  document.getElementById('auth-error').classList.remove('show');
+}
+
+function handleAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const nameInput = document.getElementById('auth-name');
+  const name = nameInput ? nameInput.value.trim() : '';
+  const errorEl = document.getElementById('auth-error');
+
+  if (authMode === 'signup' && !name) {
+    errorEl.textContent = 'Please enter your full name';
+    errorEl.classList.add('show');
+    return;
+  }
+  if (!email) {
+    errorEl.textContent = 'Please enter your email address';
+    errorEl.classList.add('show');
+    return;
+  }
+  if (!password) {
+    errorEl.textContent = 'Please enter your password';
+    errorEl.classList.add('show');
+    return;
+  }
+  if (password.length < 6) {
+    errorEl.textContent = 'Password must be at least 6 characters';
+    errorEl.classList.add('show');
+    return;
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    errorEl.textContent = 'Please enter a valid email address';
+    errorEl.classList.add('show');
+    return;
+  }
+
+  errorEl.classList.remove('show');
+  const displayName = authMode === 'signup' ? name : email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+  currentUser = {
+    email: email,
+    name: displayName,
+    uid: 'user_' + Date.now(),
+    createdAt: new Date().toISOString()
+  };
+
+  localStorage.setItem('mindhaven_user', JSON.stringify(currentUser));
+  showToast(authMode === 'signup' ? 'Account created! Welcome to MindHaven, ' + displayName + '!' : 'Welcome back, ' + displayName + '!', 'success');
+  enterApp();
+}
+
+function enterApp() {
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('home-screen').classList.add('active');
+  document.getElementById('nav-bar').style.display = 'flex';
+  updateGreeting();
+  updateDate();
+  loadDailyQuote();
+  document.getElementById('user-name').textContent = currentUser.name;
+  document.getElementById('user-email').textContent = currentUser.email;
+  document.getElementById('user-avatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+  document.getElementById('auth-password').value = '';
+  document.getElementById('auth-name').value = '';
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('mindhaven_user');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('auth-screen').classList.add('active');
+  document.getElementById('nav-bar').style.display = 'none';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item[data-page="home"]').classList.add('active');
+  showToast('Logged out successfully', 'info');
+}
+
+// ==================== NAVIGATION ====================
+function navigateTo(page) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(page + '-screen').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (navItem) navItem.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (page === 'advice') {
+    setTimeout(generatePersonalizedAdvice, 100);
+  }
+}
+
+// ==================== HOME ====================
+function updateGreeting() {
+  const hour = new Date().getHours();
+  let greeting = 'Hey there! 👋';
+  if (hour < 12) greeting = 'Good morning! ☀️';
+  else if (hour < 17) greeting = 'Good afternoon! 🌤️';
+  else greeting = 'Good evening! 🌙';
+  document.getElementById('greeting').textContent = greeting;
+}
+
+function updateDate() {
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', options);
+}
+
+function loadDailyQuote() {
+  const today = new Date().getDate();
+  const quote = quotes[today % quotes.length];
+  document.getElementById('daily-quote').textContent = '"' + quote.text + '"';
+  document.querySelector('.quote-author').textContent = '— ' + quote.author;
+}
+
+// ==================== BREATHING ====================
+function toggleBreathing() {
+  const circle = document.getElementById('breathing-circle');
+  const label = document.getElementById('breathing-label');
+  const text = document.getElementById('breathing-text');
+
+  if (breathingActive) {
+    circle.classList.remove('breathing');
+    label.textContent = 'Tap to Start';
+    text.textContent = 'Take a moment to breathe and center yourself';
+    breathingActive = false;
+    clearInterval(breathingInterval);
+  } else {
+    circle.classList.add('breathing');
+    breathingActive = true;
+    let phase = 0;
+    label.textContent = 'Breathe In';
+    text.textContent = 'Inhale slowly through your nose...';
+    breathingInterval = setInterval(() => {
+      phase = (phase + 1) % 4;
+      if (phase === 0) { label.textContent = 'Breathe In'; text.textContent = 'Inhale slowly through your nose...'; }
+      else if (phase === 1) { label.textContent = 'Hold'; text.textContent = 'Hold your breath gently...'; }
+      else if (phase === 2) { label.textContent = 'Breathe Out'; text.textContent = 'Exhale slowly through your mouth...'; }
+      else { label.textContent = 'Rest'; text.textContent = 'Relax and feel the calm...'; }
+    }, 4000);
+  }
+}
+
+// ==================== MOOD ====================
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = btn.dataset.mood;
+  document.getElementById('save-mood-btn').disabled = false;
+}
+
+function saveMood() {
+  if (!selectedMood) return;
+  const note = document.getElementById('mood-note').value;
+  const historyEl = document.getElementById('mood-history');
+  const newItem = document.createElement('div');
+  newItem.className = 'entry-item';
+  newItem.style.borderLeftColor = moodColors[selectedMood];
+  newItem.style.animation = 'slideUp 0.5s ease';
+  newItem.innerHTML = '<div class="entry-header"><span class="entry-date">Just now</span><span class="entry-mood">' + moodEmojis[selectedMood] + ' ' + selectedMood + '</span></div><div class="entry-text">' + (note || 'No note added') + '</div>';
+  historyEl.insertBefore(newItem, historyEl.firstChild);
+
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('mood-note').value = '';
+  selectedMood = null;
+  document.getElementById('save-mood-btn').disabled = true;
+
+  showToast('Mood saved! 💜', 'success');
+
+  if (document.getElementById('advice-screen').classList.contains('active')) {
+    setTimeout(generatePersonalizedAdvice, 100);
+  }
+}
+
+// ==================== JOURNAL ====================
+function handleImageSelect(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      journalImage = e.target.result;
+      document.getElementById('journal-image-preview').innerHTML = '<img src="' + journalImage + '" class="preview-image" alt="Selected image">';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+async function toggleRecording() {
+  const btn = document.getElementById('record-btn');
+  const text = document.getElementById('record-text');
+
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        journalAudio = URL.createObjectURL(blob);
+        document.getElementById('journal-audio-preview').innerHTML = '<div class="audio-preview"><audio controls src="' + journalAudio + '" style="flex:1;"></audio><button onclick="deleteAudio()" style="background:none;border:none;cursor:pointer;font-size:20px;">🗑️</button></div>';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add('recording');
+      text.textContent = 'Stop Recording';
+      showToast('Recording started 🎙️', 'info');
+    } catch (err) {
+      showToast('Microphone access denied', 'error');
+    }
+  } else {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    isRecording = false;
+    btn.classList.remove('recording');
+    text.textContent = 'Record Voice';
+    showToast('Recording saved!', 'success');
+  }
+}
+
+function deleteAudio() {
+  journalAudio = null;
+  document.getElementById('journal-audio-preview').innerHTML = '';
+}
+
+function saveJournal() {
+  const text = document.getElementById('journal-text').value;
+  if (!text && !journalImage && !journalAudio) {
+    showToast('Please add some content first', 'error');
+    return;
+  }
+  const entriesEl = document.getElementById('journal-entries');
+  const newEntry = document.createElement('div');
+  newEntry.className = 'entry-item';
+  newEntry.style.animation = 'slideUp 0.5s ease';
+  let mediaTags = '';
+  if (journalImage) mediaTags += '<span class="entry-media-tag">🖼️ Photo</span>';
+  if (journalAudio) mediaTags += '<span class="entry-media-tag">🎙️ Voice Note</span>';
+  newEntry.innerHTML = '<div class="entry-header"><span class="entry-date">Just now</span></div><div class="entry-text">' + (text || 'Voice note entry') + '</div>' + (mediaTags ? '<div class="entry-media">' + mediaTags + '</div>' : '');
+  entriesEl.insertBefore(newEntry, entriesEl.firstChild);
+
+  document.getElementById('journal-text').value = '';
+  document.getElementById('journal-image-preview').innerHTML = '';
+  document.getElementById('journal-audio-preview').innerHTML = '';
+  journalImage = null;
+  journalAudio = null;
+
+  showToast('Journal entry saved! 📝', 'success');
+}
+
+// ==================== LIFE BOARD ====================
+function addBoardItem(type) {
+  const board = document.getElementById('life-board');
+  const item = document.createElement('div');
+  item.className = 'board-item';
+  item.draggable = true;
+  item.style.left = (20 + Math.random() * 40) + '%';
+  item.style.top = (20 + Math.random() * 40) + '%';
+  const types = {
+    'text': { label: 'Note', color: 'var(--primary)', placeholder: 'Write your thought...' },
+    'goal': { label: 'Goal', color: '#27AE60', placeholder: 'What do you want to achieve?' },
+    'memory': { label: 'Memory', color: '#E67E22', placeholder: 'A precious memory...' }
+  };
+  const t = types[type];
+  const content = prompt(t.placeholder) || 'New ' + t.label;
+  item.innerHTML = '<div class="item-type" style="color:' + t.color + ';">' + t.label + '</div><div class="item-content">' + content + '</div><button onclick="this.parentElement.remove()" style="position:absolute;top:4px;right:4px;background:none;border:none;cursor:pointer;font-size:16px;opacity:0;transition:opacity 0.2s;">✕</button>';
+  item.addEventListener('mouseenter', () => item.querySelector('button').style.opacity = '1');
+  item.addEventListener('mouseleave', () => item.querySelector('button').style.opacity = '0');
+  setupDrag(item);
+  board.appendChild(item);
+  showToast(t.label + ' added to your board! ✨', 'success');
+}
+
+function handleBoardImage(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const board = document.getElementById('life-board');
+      const item = document.createElement('div');
+      item.className = 'board-item';
+      item.draggable = true;
+      item.style.left = (20 + Math.random() * 40) + '%';
+      item.style.top = (20 + Math.random() * 40) + '%';
+      item.innerHTML = '<div class="item-type" style="color:var(--accent);">Image</div><img src="' + e.target.result + '" class="item-image" alt="Board image"><button onclick="this.parentElement.remove()" style="position:absolute;top:4px;right:4px;background:none;border:none;cursor:pointer;font-size:16px;opacity:0;transition:opacity 0.2s;">✕</button>';
+      item.addEventListener('mouseenter', () => item.querySelector('button').style.opacity = '1');
+      item.addEventListener('mouseleave', () => item.querySelector('button').style.opacity = '0');
+      setupDrag(item);
+      board.appendChild(item);
+      showToast('Image added to your board! 🖼️', 'success');
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function clearBoard() {
+  if (confirm('Clear all items from your Life Board?')) {
+    document.querySelectorAll('.board-item').forEach(item => item.remove());
+    showToast('Board cleared', 'info');
+  }
+}
+
+function setupDrag(element) {
+  let isDragging = false;
+  let currentX, currentY, initialX, initialY;
+  let xOffset = 0, yOffset = 0;
+
+  element.addEventListener('mousedown', dragStart);
+  element.addEventListener('touchstart', dragStart, { passive: false });
+
+  function dragStart(e) {
+    if (e.target.tagName === 'BUTTON') return;
+    initialX = e.type === 'touchstart' ? e.touches[0].clientX - xOffset : e.clientX - xOffset;
+    initialY = e.type === 'touchstart' ? e.touches[0].clientY - yOffset : e.clientY - yOffset;
+    if (e.target === element || e.target.parentElement === element) {
+      isDragging = true;
+      element.classList.add('dragging');
+    }
+  }
+
+  document.addEventListener('mousemove', dragMove);
+  document.addEventListener('touchmove', dragMove, { passive: false });
+  document.addEventListener('mouseup', dragEnd);
+  document.addEventListener('touchend', dragEnd);
+
+  function dragMove(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    const board = document.getElementById('life-board');
+    const boardRect = board.getBoundingClientRect();
+    currentX = e.type === 'touchmove' ? e.touches[0].clientX - initialX : e.clientX - initialX;
+    currentY = e.type === 'touchmove' ? e.touches[0].clientY - initialY : e.clientY - initialY;
+    xOffset = currentX;
+    yOffset = currentY;
+    const newLeft = ((element.offsetLeft + currentX) / boardRect.width) * 100;
+    const newTop = ((element.offsetTop + currentY) / boardRect.height) * 100;
+    element.style.left = Math.max(0, Math.min(85, newLeft)) + '%';
+    element.style.top = Math.max(0, Math.min(85, newTop)) + '%';
+    xOffset = 0;
+    yOffset = 0;
+    initialX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+    initialY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+  }
+
+  function dragEnd() {
+    initialX = currentX;
+    initialY = currentY;
+    isDragging = false;
+    element.classList.remove('dragging');
+  }
+}
+
+document.querySelectorAll('.board-item').forEach(setupDrag);
+
+function newAffirmation() {
+  const idx = Math.floor(Math.random() * affirmations.length);
+  const el = document.getElementById('daily-affirmation');
+  el.style.opacity = '0';
+  setTimeout(() => {
+    el.textContent = '"' + affirmations[idx] + '"';
+    el.style.opacity = '1';
+  }, 200);
+}
+
+function toggleWin(checkbox) {
+  const checkboxes = document.querySelectorAll('.win-checkbox');
+  let checked = 0;
+  checkboxes.forEach(cb => { if (cb.checked) checked++; });
+  const percent = (checked / checkboxes.length) * 100;
+  document.getElementById('win-progress-bar').style.width = percent + '%';
+  document.getElementById('win-progress-text').textContent = checked + '/' + checkboxes.length + ' wins today';
+  if (checked === checkboxes.length) {
+    showToast("All wins checked! You're amazing! 🎉", 'success');
+  }
+}
+
+function showCopingDetail(key) {
+  const detail = copingDetails[key];
+  const stepsHtml = detail.steps.map(s => '<li>' + s + '</li>').join('');
+  const content = '<div class="card" style="margin-bottom:16px;animation:slideUp 0.4s ease;"><div class="card-title">' + detail.title + '</div><div class="advice-box"><h4>Steps:</h4><ol style="padding-left:20px;line-height:2;">' + stepsHtml + '</ol></div><div class="advice-box" style="border-left-color:var(--secondary);"><h4 style="color:var(--secondary);">💡 Why this works:</h4><p>' + detail.tip + '</p></div><button class="btn btn-secondary" onclick="this.parentElement.remove()">Close</button></div>';
+
+  const container = document.getElementById('coping-strategies');
+  const existing = container.parentElement.querySelector('.card[style*="margin-bottom:16px"]');
+  if (existing) existing.remove();
+  container.parentElement.insertAdjacentHTML('beforeend', content);
+}
+
+function showResourceDetail(key) {
+  const detail = resourceDetails[key];
+  const content = '<div class="card" style="margin-bottom:16px;animation:slideUp 0.4s ease;"><div class="card-title">' + detail.title + '</div>' + detail.content + '<button class="btn btn-secondary" onclick="this.parentElement.remove()" style="margin-top:16px;">Close</button></div>';
+  const container = document.getElementById('advice-content');
+  if (container) {
+    container.innerHTML = content;
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function generatePersonalizedAdvice() {
+  const stateCard = document.getElementById('current-state-content');
+  const adviceCard = document.getElementById('personalized-advice-card');
+  const adviceContent = document.getElementById('advice-content');
+
+  let recentMood = selectedMood;
+  if (!recentMood) {
+    const moodEntries = document.querySelectorAll('#mood-history .entry-item');
+    if (moodEntries.length > 0) {
+      const firstEntry = moodEntries[0];
+      const moodText = firstEntry.querySelector('.entry-mood');
+      if (moodText) {
+        const text = moodText.textContent;
+        if (text.includes('Awful')) recentMood = 'Awful';
+        else if (text.includes('Bad')) recentMood = 'Bad';
+        else if (text.includes('Okay')) recentMood = 'Okay';
+        else if (text.includes('Good')) recentMood = 'Good';
+        else if (text.includes('Great')) recentMood = 'Great';
+      }
+    }
+  }
+
+  if (!recentMood) {
+    stateCard.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🌱</div><div class="empty-state-text">Log a mood or journal entry to get personalized advice</div></div>';
+    adviceCard.style.display = 'none';
+    return;
+  }
+
+  const data = moodAdvice[recentMood];
+  stateCard.innerHTML = '<div class="state-indicator ' + data.state + '"><span style="font-size:20px;">' + moodEmojis[recentMood] + '</span><span>' + data.message + '</span></div><p style="color:var(--text-light);font-size:14px;">Based on your most recent mood: <strong>' + recentMood + '</strong></p>';
+
+  adviceContent.innerHTML = data.advice.map(item => '<div class="advice-box"><h4>' + item.title + '</h4><p>' + item.text + '</p></div>').join('');
+  adviceCard.style.display = 'block';
+}
+
+// ==================== TOAST ====================
+function showToast(message, type) {
+  const toast = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const msg = document.getElementById('toast-message');
+  msg.textContent = message;
+  if (type === 'success') { toast.style.borderLeftColor = 'var(--secondary)'; icon.textContent = '✓'; }
+  else if (type === 'error') { toast.style.borderLeftColor = '#E74C3C'; icon.textContent = '✕'; }
+  else { toast.style.borderLeftColor = 'var(--primary)'; icon.textContent = 'ℹ'; }
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ==================== DATA (Advice Section) ====================
+const affirmations = [
+  "I am doing the best I can, and that is enough.",
+  "This feeling is temporary. It will pass.",
+  "I am stronger than I think, and braver than I believe.",
+  "It's okay to not be okay. I accept myself as I am.",
+  "I choose to be gentle with myself today.",
+  "My feelings are valid, even when they are difficult.",
+  "I have survived 100% of my bad days so far.",
+  "Progress, not perfection. Every small step counts.",
+  "I am worthy of love, care, and kindness — especially from myself.",
+  "Today, I give myself permission to rest.",
+  "I am not my thoughts. I am the observer of my thoughts.",
+  "Healing is not linear, and that's perfectly okay.",
+  "I deserve compassion, especially from myself.",
+  "One breath at a time. One moment at a time.",
+  "I am allowed to take up space. I am allowed to feel.",
+  "The darkest nights produce the brightest stars.",
+  "I am building resilience, even when it doesn't feel like it.",
+  "My best is different every day, and that's okay.",
+  "I choose hope, even when it's hard.",
+  "I am not alone in this. Help is available."
+];
+
+const copingDetails = {
+  breathing: {
+    title: '🫁 Deep Breathing (4-7-8 Technique)',
+    steps: [
+      'Sit comfortably with your back straight',
+      'Breathe in through your nose for 4 seconds',
+      'Hold your breath for 7 seconds',
+      'Exhale completely through your mouth for 8 seconds',
+      'Repeat this cycle 4 times',
+      'Notice how your body feels calmer with each breath'
+    ],
+    tip: 'This activates your parasympathetic nervous system, reducing anxiety and stress.'
+  },
+  grounding: {
+    title: '🌍 5-4-3-2-1 Grounding Technique',
+    steps: [
+      'Name 5 things you can SEE right now',
+      'Name 4 things you can TOUCH or FEEL',
+      'Name 3 things you can HEAR',
+      'Name 2 things you can SMELL',
+      'Name 1 thing you can TASTE',
+      'Take a deep breath and notice how you feel more present'
+    ],
+    tip: 'This brings you back to the present moment when thoughts feel overwhelming.'
+  },
+  movement: {
+    title: '🚶 Gentle Movement',
+    steps: [
+      'Stand up and stretch your arms overhead',
+      'Do 5 gentle neck rolls — slow and easy',
+      'Walk around your room or step outside',
+      'Shake out your hands and feet for 10 seconds',
+      'Do 5 shoulder rolls backward',
+      'Notice how movement shifts your energy'
+    ],
+    tip: 'Physical movement releases endorphins and breaks the cycle of rumination.'
+  },
+  connection: {
+    title: '🤝 Reach Out to Someone',
+    steps: [
+      'Think of one person who cares about you',
+      'Send them a simple text: "Hey, thinking of you"',
+      'Or call a trusted friend or family member',
+      'You do not have to share everything — just being heard helps',
+      'If no one is available, write a letter you do not send',
+      'Remember: asking for help is a sign of strength'
+    ],
+    tip: 'Social connection is one of the strongest protective factors against depression.'
+  },
+  creative: {
+    title: '🎨 Creative Expression',
+    steps: [
+      'Grab a pen and scribble on paper — no judgment',
+      'Put on music and move however feels right',
+      'Write three lines of a poem (they can be bad!)',
+      'Doodle shapes, patterns, or whatever comes to mind',
+      'Sing along to a song you love',
+      'Creativity bypasses the analytical mind and accesses emotions'
+    ],
+    tip: 'Creative expression helps process emotions that words cannot capture.'
+  },
+  nature: {
+    title: '🌿 Nature Time',
+    steps: [
+      'Step outside, even if just to your doorstep',
+      'Look at the sky — notice the colors and clouds',
+      'Touch a tree, a leaf, or feel the grass',
+      'Listen for birds, wind, or any natural sounds',
+      'Breathe in fresh air deeply, 3 times',
+      'Even 5 minutes in nature reduces cortisol levels'
+    ],
+    tip: 'Nature exposure has been proven to reduce symptoms of anxiety and depression.'
+  }
+};
+
+const resourceDetails = {
+  crisis: {
+    title: '🆘 Crisis Support',
+    content: '<div class="emergency-banner"><h3>You Are Not Alone</h3><p>If you are in immediate danger or having thoughts of harming yourself, please reach out now:</p><span class="emergency-number">988</span><p style="font-size:13px;color:var(--text-light);">Suicide & Crisis Lifeline (US) — Call or Text 24/7</p><p style="font-size:13px;margin-top:8px;"><strong>Crisis Text Line:</strong> Text HOME to 741741</p><p style="font-size:13px;margin-top:4px;"><strong>International:</strong> Find your country at findahelpline.com</p></div><div class="advice-box"><h4>What to do right now:</h4><ul><li>Breathe slowly — in for 4, out for 6</li><li>Remove anything you could use to harm yourself</li><li>Go to a public place or be with someone</li><li>Call the number above — they want to help</li><li>Remember: this feeling is temporary. It WILL pass.</li></ul></div>'
+  },
+  selfcare: {
+    title: '🛁 Self-Care Toolkit',
+    content: '<div class="advice-box"><h4>Physical Self-Care</h4><ul><li><strong>Hydrate:</strong> Drink a full glass of water right now</li><li><strong>Nourish:</strong> Eat something — even a small snack helps</li><li><strong>Rest:</strong> Lie down for 10 minutes, no phone</li><li><strong>Shower:</strong> Warm water can reset your nervous system</li><li><strong>Sleep:</strong> Aim for 7-9 hours. It is medicine.</li></ul></div><div class="advice-box"><h4>Emotional Self-Care</h4><ul><li><strong>Journal:</strong> Write 3 sentences about how you feel</li><li><strong>Music:</strong> Play songs that match your mood, then shift to calmer ones</li><li><strong>Boundaries:</strong> It is okay to say no to things today</li><li><strong>Compassion:</strong> Talk to yourself like you would a dear friend</li></ul></div><div class="advice-box"><h4>Mental Self-Care</h4><ul><li><strong>Limit news/social media:</strong> Take a 24-hour break</li><li><strong>One task:</strong> Do just ONE small thing today</li><li><strong>Mindfulness:</strong> Sit quietly for 2 minutes, just noticing</li></ul></div>'
+  },
+  sleep: {
+    title: '😴 Sleep Better',
+    content: '<div class="advice-box"><h4>Bedtime Routine</h4><ul><li>Stop screens 1 hour before bed (or use blue light filter)</li><li>Keep your room cool, dark, and quiet</li><li>Try a warm bath or shower 90 minutes before bed</li><li>Write worries in a notebook — tell your brain "I will deal with this tomorrow"</li><li>Read something light or listen to calming sounds</li></ul></div><div class="advice-box"><h4>If You Cannot Sleep</h4><ul><li>Do not force it — get up and do something boring</li><li>Try the body scan: focus on each body part, relaxing it</li><li>Count backwards from 100 by 3s</li><li>Listen to a sleep story or white noise</li><li>Avoid checking the time — it creates anxiety</li></ul></div>'
+  },
+  nutrition: {
+    title: '🥗 Mood & Nutrition',
+    content: '<div class="advice-box"><h4>Foods That Support Mental Health</h4><ul><li><strong>Omega-3s:</strong> Salmon, walnuts, flaxseeds — brain fuel</li><li><strong>Leafy greens:</strong> Spinach, kale — folate fights depression</li><li><strong>Berries:</strong> Blueberries, strawberries — antioxidants reduce stress</li><li><strong>Whole grains:</strong> Oats, quinoa — steady blood sugar = steady mood</li><li><strong>Fermented foods:</strong> Yogurt, kimchi — gut health = mental health</li></ul></div><div class="advice-box"><h4>What to Limit</h4><ul><li><strong>Alcohol:</strong> Worsens depression and disrupts sleep</li><li><strong>Caffeine:</strong> Can increase anxiety — try cutting back after noon</li><li><strong>Sugar:</strong> Causes mood crashes — swap for fruit</li><li><strong>Processed foods:</strong> Linked to higher depression rates</li></ul></div><div class="advice-box"><h4>Quick Mood-Boosting Snacks</h4><ul><li>Banana with almond butter (tryptophan + magnesium)</li><li>Dark chocolate 70%+ (releases endorphins)</li><li>Green tea (L-theanine for calm focus)</li><li>Turmeric latte (anti-inflammatory for brain health)</li></ul></div>'
+  }
+};
+
+const moodAdvice = {
+  'Awful': {
+    state: 'state-low',
+    message: 'You are having a really hard time right now.',
+    advice: [
+      { title: 'Immediate Relief', text: 'Place a cold washcloth on your face or hold an ice cube. This activates the dive reflex and calms your nervous system.' },
+      { title: 'Ground Yourself', text: 'Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. This brings you to the present.' },
+      { title: 'Reach Out', text: 'Text or call someone — even just to say "I am struggling." You do not have to go through this alone.' },
+      { title: 'Safety First', text: 'If you feel unsafe, call 988 (US) or your local crisis line. They are trained to help, 24/7.' },
+      { title: 'Tiny Step', text: 'Your only job right now is to get through the next hour. Break it into 10-minute chunks if needed.' }
+    ]
+  },
+  'Bad': {
+    state: 'state-low',
+    message: 'Things feel heavy today. That is okay.',
+    advice: [
+      { title: 'Validate Your Feelings', text: 'It makes sense that you feel this way. Your feelings are valid, even if they are painful.' },
+      { title: 'Gentle Movement', text: 'Put on a song and sway, or walk to the mailbox. Movement shifts brain chemistry.' },
+      { title: 'Comfort Kit', text: 'Wrap yourself in a soft blanket, drink warm tea, or watch something familiar and comforting.' },
+      { title: 'One Thing', text: 'Pick ONE tiny task (brush teeth, wash face). Completing it gives your brain a win.' },
+      { title: 'This Will Pass', text: 'Remember: every emotion is temporary. You have felt bad before, and it passed. This will too.' }
+    ]
+  },
+  'Okay': {
+    state: 'state-okay',
+    message: 'You are holding steady. That takes strength.',
+    advice: [
+      { title: 'Build Momentum', text: 'You are in a good place to try something small — a short walk, a journal entry, or calling a friend.' },
+      { title: 'Preventive Care', text: 'Do one thing NOW to protect your mood later: prep a healthy meal, tidy one corner, or schedule rest.' },
+      { title: 'Check In', text: 'Ask yourself: "What do I need right now?" Listen to the answer without judgment.' },
+      { title: 'Gratitude Moment', text: 'Name 3 small things that are okay today. They do not have to be big — a warm cup, a kind word, sunlight.' },
+      { title: 'Stay Curious', text: 'Notice what is working today. Can you do more of that tomorrow?' }
+    ]
+  },
+  'Good': {
+    state: 'state-good',
+    message: 'You are feeling good! Let us build on this.',
+    advice: [
+      { title: 'Capture It', text: 'Write down WHY you feel good. This becomes a roadmap for future hard days.' },
+      { title: 'Pay It Forward', text: 'Send a kind message to someone. Sharing good energy amplifies it.' },
+      { title: 'Do Something You Love', text: 'Use this energy for something meaningful — a hobby, a project, or time with loved ones.' },
+      { title: 'Set an Intention', text: 'What would make tomorrow good too? Set one small intention.' },
+      { title: 'Celebrate', text: 'You are doing great. Take a moment to really feel that. You earned it.' }
+    ]
+  },
+  'Great': {
+    state: 'state-good',
+    message: 'You are thriving! This is wonderful.',
+    advice: [
+      { title: 'Savor It', text: 'Pause and really feel this good moment. Savoring extends positive emotions.' },
+      { title: 'Document It', text: 'Journal about this day in detail. Read it when you need a reminder that good days exist.' },
+      { title: 'Share Your Light', text: 'Your energy can lift others. Reach out to someone who might need it.' },
+      { title: 'Plan Ahead', text: 'What conditions created this great day? Can you replicate some of them?' },
+      { title: 'Stay Balanced', text: 'Enjoy this fully, but remember: you do not need to be "great" every day. "Okay" is enough too.' }
+    ]
+  }
+};
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  updateDate();
+  loadDailyQuote();
+  const savedUser = localStorage.getItem('mindhaven_user');
+  if (savedUser) {
+    try {
+      currentUser = JSON.parse(savedUser);
+      enterApp();
+      showToast('Welcome back, ' + currentUser.name + '! 👋', 'success');
+    } catch (e) {
+      localStorage.removeItem('mindhaven_user');
+    }
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (isRecording) toggleRecording();
+    if (breathingActive) toggleBreathing();
+  }
+});
+</script>
+</body>
+</html>
